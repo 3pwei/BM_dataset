@@ -1,51 +1,66 @@
 # Forest Biomass Model Analysis
 
-Scientific data processing and visualization scripts for evaluating forest biomass and ecosystem model outputs in Taiwan.
-
-## Overview
-
-This repository preserves historical research analysis code for comparing ORCHIDEE ecosystem model experiments with forest inventory observations and examining spatial patterns in vegetation and climate variables.
+Scientific computing utilities for evaluating forest ecosystem model outputs, derived from historical ORCHIDEE research analysis in Taiwan.
 
 ## Technical highlights
 
-- Multidimensional NetCDF processing with Python, NumPy and Xarray.
-- Spatial alignment and masking of model output and forest inventory observations.
-- Plant functional type (PFT) filtering and vegetation-fraction-based calculations.
-- Analysis of gross primary productivity (GPP), transpiration and water-use efficiency (WUE).
-- Interquartile range (IQR) filtering and experiment comparison.
-- Scientific figure generation using Matplotlib and NCL.
-
-## Analysis workflow
+- Coordinate-aware NetCDF aggregation with Xarray.
+- Vectorized PFT normalization and water-use efficiency calculations.
+- Grid-based forest inventory mapping and shared observation/model masks.
+- Finite-value statistics, IQR filtering, bias, RMSE and R².
+- Configurable wind-speed exceedance frequency.
+- Reproducible synthetic model evaluation figure and numerical tests.
 
 ```mermaid
 flowchart TD
- A[ORCHIDEE experiment outputs] --> C[Spatial and vegetation filtering]
- B[Forest inventory and land-cover inputs] --> C
- C --> D[Derived ecosystem metrics]
- D --> E[Experiment comparison and statistical analysis]
- E --> F[Research figures]
+ A[Model outputs] --> C[Coordinate and variable validation]
+ B[Inventory and land-cover inputs] --> D[Grid mapping and shared masks]
+ C --> D
+ D --> E[Derived ecosystem metrics]
+ E --> F[Paired model evaluation]
+ F --> G[Figures and summary]
 ```
 
-## Repository structure
+## Quick start
+
+Python 3.10 or later:
+
+```bash
+python -m pip install -e ".[test]"
+python -m pytest
+python examples/demo.py
+python benchmarks/compare.py
+```
+
+The demo writes demo_output/model_evaluation.png and metrics.json using synthetic values only. No external research data or credentials are needed.
+
+```python
+from forest_analysis import evaluate_model
+
+scores = evaluate_model([100, 200, 300], [110, 190, 305])
+print(scores)
+```
+
+## Repository layout
 
 | Path | Purpose |
 | --- | --- |
-| [Output_Scripts/](Output_Scripts/) | Historical Python and NCL scripts for research figures |
-| [Fig_2b.py](Output_Scripts/Fig_2b.py) | Climate variables, forest inventory and modeled wood volume comparison |
-| [Fig_4.py](Output_Scripts/Fig_4.py) | Ecosystem metrics, experiment comparison and outlier filtering |
+| [src/forest_analysis/](src/forest_analysis/) | Modern numerical, spatial and I/O utilities |
+| [tests/](tests/) | Numerical and synthetic NetCDF tests |
+| [examples/demo.py](examples/demo.py) | Synthetic model evaluation |
+| [benchmarks/compare.py](benchmarks/compare.py) | Threshold frequency microbenchmark |
+| [Output_Scripts/](Output_Scripts/) | All 14 original Python and NCL figure scripts |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Design and historical behavior differences |
+| [docs/ALGORITHMS.md](docs/ALGORITHMS.md) | Numerical definitions and assumptions |
+| [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md) | Research data requirements and permissions |
+| [docs/BENCHMARKS.md](docs/BENCHMARKS.md) | Performance evaluation protocol |
 
-## Reproducing the analysis
+## Original research and modern implementation
 
-The original scripts depend on external ORCHIDEE experiment outputs, land-cover maps and forest inventory files that are not included in this repository. Python scripts use NumPy, Xarray, Pandas, Matplotlib and, in some cases, PyShp; NCL scripts require an NCL environment. Some Excel inputs may require an appropriate Excel reader.
+The original research scripts are preserved unchanged. The 2026 package modernizes selected reusable calculations, not every figure or NCL script. Missing-value, averaging and WUE conventions are explicit and may yield different results from historical scripts. Original ORCHIDEE outputs, inventory data and geographic inputs are not included; real-data reproduction and scientific validation remain outstanding.
 
-Inspect the input paths and expected variable names in the selected script before running it with authorized research data. A pinned environment and end-to-end reproduction procedure have not yet been established.
-
-## Engineering status
-
-Historical research code, retained to document the original analytical approach. Fixed grid dimensions, repeated calculations, missing-value handling and averaging denominators warrant review before reuse. No current automated test suite or reproduction claim is made.
-
-Data and code reuse must respect applicable institutional and third-party permissions. Public availability alone does not establish a reuse license.
+The GitHub Actions workflow runs synthetic tests, demonstration and benchmark. No publication result, measured speedup or verified DOI is claimed without supporting evidence. Check data and code permissions before reuse.
 
 ## Author
 
-Wade Huang — scientific computing, spatial data analysis and data engineering. See [professional portfolio](https://milespapa.com/) for current engineering projects.
+Wade Huang — scientific computing, spatial data analysis and data engineering. [Professional portfolio](https://milespapa.com/).
